@@ -2,8 +2,16 @@ print 3;
 ;
 print 42;
 ;
-print 8+5*2-4/2;
+print 8+5*2-4/2; #16#
+;
 #Ceci est le commentaire n°1#
-print (8+2)*2-(4+6)*3;
+;
+print (8+2)*2-(4+6)*3; #-10#
+;
 variable=2;
-print variable + 5;
+;
+print (variable + 5); #7#
+;
+ask abc;
+;
+print (abc*variable); #2*input#
