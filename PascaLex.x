@@ -17,6 +17,8 @@ tokens :-
   <0> \( {\p _ -> TK p LPAR}
   <0> \) {\p _ -> TK p RPAR}
   <0> \#[^]*\# {\p _ -> TK p COM}
+  <0> [a-z]+ {\p s -> TK p (VAR s)}
+  <0> \= {\p _ -> TK p EQU}
 
 
 {
@@ -24,6 +26,7 @@ data Token = TK AlexPosn TokenName deriving (Eq,Show)
 
 data TokenName
   = INT Integer
+  | VAR String
   | PRINT
   | SEP
   | PLUS
@@ -33,6 +36,7 @@ data TokenName
   | LPAR
   | RPAR
   | COM
+  | EQU
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens

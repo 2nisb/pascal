@@ -22,6 +22,8 @@ import PascaLex
   '(' {TK _ LPAR}
   ')' {TK _ RPAR}
   com {TK _ COM}
+  var {TK _ (VAR $$)}
+  '=' {TK _ EQU}
   
 %left '+' '-'
 %left '*' '/'
@@ -35,10 +37,16 @@ Linst : Inst {$1}
 Inst : Print ';' {$1}
   | ';' { "" }
   | Com {$1}
+  | Declare ';' {$1}
+  | Affect ';' {$1}
 
 Com : com {""}
 
 Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
+
+Declare : var '=' {($1 ++ "\tDS\t" ++ "1\n")}
+
+Affect : Declare integer {"\tPUSH\t" ++ $1 ++ "\tPUSH\t" ++ (show $2) ++ "\tSTORE\t"}
 
 Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '+' Expr {$1 ++ $3 ++ "\tADD\t" ++ "\n"}
