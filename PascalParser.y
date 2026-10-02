@@ -15,6 +15,7 @@ import PascaLex
   print {TK _ PRINT}
   ';' {TK _ SEP}
   integer {TK _ (INT $$)}
+  '+' {TK _ PLUS}
   
 
 %%
@@ -29,6 +30,8 @@ Inst : Print ';' {$1}
 Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
 
 Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
+Expr : Expr '+' Expr {"\tPUSH\t" ++ (show $1) ++ "\tPUSH\t" ++ (show $2) ++ "\tADD\t" ++ "\n"}
+
 {
 
 {-

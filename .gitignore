@@ -1,0 +1,10 @@
+Main
+Main.hi
+Main.o
+PascaLex.hi
+PascaLex.o
+PascaLex.hs
+PascalParser.hi
+PascalParser.hs
+PascalParser.o
+.compile
