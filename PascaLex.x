@@ -16,6 +16,7 @@ tokens :-
   <0> \/ {\p _ -> TK p DIV}
   <0> \( {\p _ -> TK p LPAR}
   <0> \) {\p _ -> TK p RPAR}
+  <0> \#[^]*\# {\p _ -> TK p COM}
 
 
 {
@@ -31,6 +32,7 @@ data TokenName
   | DIV
   | LPAR
   | RPAR
+  | COM
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens

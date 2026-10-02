@@ -21,6 +21,7 @@ import PascaLex
   '/' {TK _ DIV}
   '(' {TK _ LPAR}
   ')' {TK _ RPAR}
+  com {TK _ COM}
   
 %left '+' '-'
 %left '*' '/'
@@ -33,6 +34,9 @@ Linst : Inst {$1}
 
 Inst : Print ';' {$1}
   | ';' { "" }
+  | Com {$1}
+
+Com : com {""}
 
 Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
 
