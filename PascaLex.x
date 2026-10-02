@@ -10,6 +10,7 @@ tokens :-
   <0> [1-9][0-9]* {\p s -> TK p (INT (read s))}
   <0> 0 {\p _ -> TK p (INT 0)}
   <0> print {\p _ -> TK p PRINT}
+  <0> ask {\p _ -> TK p ASK}
   <0> \+ {\p _ -> TK p PLUS}
   <0> \- {\p _ -> TK p MINUS}
   <0> \* {\p _ -> TK p MULT}
@@ -37,6 +38,7 @@ data TokenName
   | RPAR
   | COM
   | EQU
+  | ASK
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens
