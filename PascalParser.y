@@ -46,7 +46,7 @@ Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
 
 Declare : var '=' {($1 ++ "\tDS\t" ++ "1\n")}
 
-Affect : Declare integer {"\tPUSH\t" ++ $1 ++ "\tPUSH\t" ++ (show $2) ++ "\tSTORE\t"}
+Affect : Declare integer {"\tPUSH\t" ++ $1 ++ "\tPUSH\t" ++ (show $2) ++ "\tSTORE\t" ++ "\n"}
 
 Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '+' Expr {$1 ++ $3 ++ "\tADD\t" ++ "\n"}
@@ -54,6 +54,7 @@ Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
 | Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
 | '(' Expr ')' {$2}
+| var {"\tPUSH\t" ++ $1 ++ "\tLOAD\t" ++ "\n"}
 
 {
 
