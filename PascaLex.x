@@ -11,6 +11,9 @@ tokens :-
   <0> 0 {\p _ -> TK p (INT 0)}
   <0> print {\p _ -> TK p PRINT}
   <0> \+ {\p _ -> TK p PLUS}
+  <0> \- {\p _ -> TK p MINUS}
+  <0> \* {\p _ -> TK p MULT}
+  <0> \/ {\p _ -> TK p DIV}
 
 
 {
@@ -21,6 +24,9 @@ data TokenName
   | PRINT
   | SEP
   | PLUS
+  | MINUS
+  | MULT
+  | DIV
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens

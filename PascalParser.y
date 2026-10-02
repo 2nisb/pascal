@@ -16,8 +16,12 @@ import PascaLex
   ';' {TK _ SEP}
   integer {TK _ (INT $$)}
   '+' {TK _ PLUS}
+  '-' {TK _ MINUS}
+  '*' {TK _ MULT}
+  '/' {TK _ DIV}
   
-
+%left '+' '-'
+%left '*' '/'
 %%
 Program : Linst {$1 ++ "\tSTOP\n"}
 
@@ -30,7 +34,10 @@ Inst : Print ';' {$1}
 Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
 
 Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
-Expr : Expr '+' Expr {"\tPUSH\t" ++ (show $1) ++ "\tPUSH\t" ++ (show $2) ++ "\tADD\t" ++ "\n"}
+| Expr '+' Expr {$1 ++ $3 ++ "\tADD\t" ++ "\n"}
+| Expr '-' Expr {$1 ++ $3 ++ "\tSUB\t" ++ "\n"}
+| Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
+| Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
 
 {
 
