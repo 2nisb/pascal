@@ -19,9 +19,12 @@ import PascaLex
   '-' {TK _ MINUS}
   '*' {TK _ MULT}
   '/' {TK _ DIV}
+  '(' {TK _ LPAR}
+  ')' {TK _ RPAR}
   
 %left '+' '-'
 %left '*' '/'
+%left '(' ')'
 %%
 Program : Linst {$1 ++ "\tSTOP\n"}
 
@@ -38,6 +41,7 @@ Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '-' Expr {$1 ++ $3 ++ "\tSUB\t" ++ "\n"}
 | Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
 | Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
+| '(' Expr ')' {$2}
 
 {
 

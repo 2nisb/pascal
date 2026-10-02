@@ -14,6 +14,8 @@ tokens :-
   <0> \- {\p _ -> TK p MINUS}
   <0> \* {\p _ -> TK p MULT}
   <0> \/ {\p _ -> TK p DIV}
+  <0> \( {\p _ -> TK p LPAR}
+  <0> \) {\p _ -> TK p RPAR}
 
 
 {
@@ -27,6 +29,8 @@ data TokenName
   | MINUS
   | MULT
   | DIV
+  | LPAR
+  | RPAR
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens
