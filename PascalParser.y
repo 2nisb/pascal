@@ -25,10 +25,13 @@ import PascaLex
   var {TK _ (VAR $$)}
   '=' {TK _ EQU}
   ask {TK _ ASK}
+  '{' {TK _ LBRAC}
+  '}' {TK _ RBRAC}
   
 %left '+' '-'
 %left '*' '/'
 %left '(' ')'
+%left '{' '}'
 %%
 Program : Linst {$1 ++ "\tSTOP\n"}
 
@@ -40,6 +43,7 @@ Inst : Print ';' {$1}
   | Com {$1}
   | Declare ';' {$1}
   | Ask ';' {$1}
+  | '{' Linst '}' {$2}
 
 Com : com {""}
 

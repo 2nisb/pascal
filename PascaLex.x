@@ -7,18 +7,20 @@ module PascaLex (Token(..),TokenName(..),AlexPosn(..),getTPosn,getTLine,getTCol,
 tokens :-
   <0> $white+ ;
   <0> \; {\p _ -> TK p SEP}
+  <0> \#.* {\p _ -> TK p COM}
   <0> [1-9][0-9]* {\p s -> TK p (INT (read s))}
   <0> 0 {\p _ -> TK p (INT 0)}
   <0> print {\p _ -> TK p PRINT}
   <0> ask {\p _ -> TK p ASK}
+  <0> [a-z]+ {\p s -> TK p (VAR s)}
+  <0> \{ {\p _ -> TK p LBRAC}
+  <0> \} {\p _ -> TK p RBRAC}
+  <0> \( {\p _ -> TK p LPAR}
+  <0> \) {\p _ -> TK p RPAR}
   <0> \+ {\p _ -> TK p PLUS}
   <0> \- {\p _ -> TK p MINUS}
   <0> \* {\p _ -> TK p MULT}
   <0> \/ {\p _ -> TK p DIV}
-  <0> \( {\p _ -> TK p LPAR}
-  <0> \) {\p _ -> TK p RPAR}
-  <0> \#.* {\p _ -> TK p COM}
-  <0> [a-z]+ {\p s -> TK p (VAR s)}
   <0> \= {\p _ -> TK p EQU}
 
 
@@ -39,6 +41,8 @@ data TokenName
   | COM
   | EQU
   | ASK
+  | LBRAC
+  | RBRAC
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens
