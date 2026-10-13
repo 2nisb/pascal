@@ -51,11 +51,23 @@ Inst : Print ';' {$1}
 
 Com : com {""}
 
-Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
+Print : print Expr {
+  ";/ print...\n" 
+  ++ $2 ++ "\tOUT\n"
+  }
 
-Declare : var '=' integer {$1 ++ "\tDS\t" ++ "1\n" ++ "\tPUSH\t" ++ $1 ++ "\n" ++ "\tPUSH\t" ++ (show $3) ++ "\n" ++ "\tSTORE\t" ++ "\n"}
+Declare : var '=' integer {
+  $1 ++ "\tDS\t" ++ "1\n" 
+  ++ "\tPUSH\t" ++ $1 ++ "\n" 
+  ++ "\tPUSH\t" ++ (show $3) ++ "\n" 
+  ++ "\tSTORE\t" ++ "\n"
+  }
 
-Ask : ask var {$2 ++ "\tDS\t" ++ "1\n" ++ "\tPUSH\t" ++ $2 ++ "\n" ++ "\tIN\n" ++ "\tSTORE\t" ++ "\n"}
+Ask : ask var {
+  $2 ++ "\tDS\t" ++ "1\n" 
+  ++ "\tPUSH\t" ++ $2 ++ "\n" 
+  ++ "\tIN\n" ++ "\tSTORE\t" ++ "\n"
+  }
 
 IfThenElse : if Expr then Inst else Inst {
   $2 ++ "\n" 
@@ -74,7 +86,10 @@ Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
 | Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
 | '(' Expr ')' {$2}
-| var {"\tPUSH\t" ++ $1 ++ "\n" ++ "\tLOAD\t" ++ "\n"}
+| var {
+  "\tPUSH\t" ++ $1 ++ "\n" 
+  ++ "\tLOAD\t" ++ "\n"
+  }
 
 {
 
