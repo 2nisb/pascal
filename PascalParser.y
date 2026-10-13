@@ -86,6 +86,10 @@ Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
 | Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
 | '(' Expr ')' {$2}
+| '-' Expr {
+  "\tPUSH\t" ++ "0" ++ "\n" 
+  ++ $2 ++ "\tSUB\t" ++ "\n"
+  }
 | var {
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ "\tLOAD\t" ++ "\n"
