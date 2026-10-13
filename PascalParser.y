@@ -30,6 +30,7 @@ import PascaLex
   if {TK _ IF}
   then {TK _ THEN}
   else {TK _ ELSE}
+  '%' {TK _ MOD}
   
 %left '+' '-'
 %left '*' '/'
@@ -94,6 +95,12 @@ Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ "\tLOAD\t" ++ "\n"
   }
+  -- $1 - $3 * ($1 / $3)
+| Expr '%' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"
+  ++ "\tSWAP\t" ++ "\n"
+  ++ $1 ++ "\tSWAP\t" ++ "\n" 
+  ++ "\tSUB\t" ++ "\n"
+}
 
 {
 

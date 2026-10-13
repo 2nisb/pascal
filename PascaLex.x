@@ -25,6 +25,8 @@ tokens :-
   <0> \* {\p _ -> TK p MULT}
   <0> \/ {\p _ -> TK p DIV}
   <0> \= {\p _ -> TK p EQU}
+  <0> \% {\p _ -> TK p MOD}
+  
 
 
 {
@@ -49,6 +51,7 @@ data TokenName
   | IF
   | THEN
   | ELSE
+  | MOD
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens
