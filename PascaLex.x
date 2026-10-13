@@ -1,82 +1,82 @@
 {
-module PascaLex (Token(..),AlexPosn(..),getAPosn,getALine,getACol,scanTokens) where
+module PascaLex (Token(..),TokenName(..),AlexPosn(..),getTPosn,getTLine,getTCol,getALine,getACol,scanTokens) where
 }
 
 %wrapper "posn"
 
 tokens :-
   <0> $white+ ;
-  <0> \; {\p _ -> TK_SEP p}
-  <0> \#.* {\p _ -> TK_COM p}
-  <0> [1-9][0-9]* {\p s -> TK_INT p (read s)}
-  <0> 0 {\p _ -> TK_INT p 0}
-  <0> print {\p _ -> TK_PRINT p}
-  <0> ask {\p _ -> TK_ASK p}
-  <0> if {\p _ -> TK_IF p}
-  <0> then {\p _ -> TK_THEN p}
-  <0> else {\p _ -> TK_ELSE p}
-  <0> [a-z]+ {\p s -> TK_VAR s}
-  <0> \{ {\p _ -> TK_LBRAC p}
-  <0> \} {\p _ -> TK_RBRAC p}
-  <0> \( {\p _ -> TK_LPAR p}
-  <0> \) {\p _ -> TK_RPAR p}
-  <0> \+ {\p _ -> TK_ADD p}
-  <0> \- {\p _ -> TK_SUB p}
-  <0> \* {\p _ -> TK_MULT p}
-  <0> \/ {\p _ -> TK_DIV p}
-  <0> \= {\p _ -> TK_EQU p}
-  <0> \% {\p _ -> TK_MOD p}
+  <0> \; {\p _ -> TK p SEP}
+  <0> \#.* {\p _ -> TK p COM}
+  <0> [1-9][0-9]* {\p s -> TK p (INT (read s))}
+  <0> 0 {\p _ -> TK p (INT 0)}
+  <0> print {\p _ -> TK p PRINT}
+  <0> ask {\p _ -> TK p ASK}
+  <0> if {\p _ -> TK p IF}
+  <0> then {\p _ -> TK p THEN}
+  <0> else {\p _ -> TK p ELSE}
+  <0> while {\p _ -> TK p WHILE}
+  <0> int {\p _ -> TK p TYPE_INT}
+  <0> bool {\p _ -> TK p TYPE_BOOL}
+  <0> True {\p _ -> TK p TRUE}
+  <0> False {\p _ -> TK p FALSE}
+  <0> [a-z]+ {\p s -> TK p (VAR s)}
+  <0> \{ {\p _ -> TK p LBRAC}
+  <0> \} {\p _ -> TK p RBRAC}
+  <0> \( {\p _ -> TK p LPAR}
+  <0> \) {\p _ -> TK p RPAR}
+  <0> \+ {\p _ -> TK p PLUS}
+  <0> \- {\p _ -> TK p MINUS}
+  <0> \* {\p _ -> TK p MULT}
+  <0> \/ {\p _ -> TK p DIV}
+  <0> \= {\p _ -> TK p EQU}
+  <0> \% {\p _ -> TK p MOD}
 
 {
-data Token
-  = TK_INT AlexPosn Integer
-  | TK_VAR String
-  | TK_PRINT AlexPosn
-  | TK_SEP AlexPosn
-  | TK_ADD AlexPosn
-  | TK_SUB AlexPosn
-  | TK_MULT AlexPosn
-  | TK_DIV AlexPosn
-  | TK_LPAR AlexPosn
-  | TK_RPAR AlexPosn
-  | TK_COM AlexPosn
-  | TK_EQU AlexPosn
-  | TK_ASK AlexPosn
-  | TK_LBRAC AlexPosn
-  | TK_RBRAC AlexPosn
-  | TK_IF AlexPosn
-  | TK_THEN AlexPosn
-  | TK_ELSE AlexPosn
-  | TK_MOD AlexPosn
+data Token = TK AlexPosn TokenName deriving (Eq,Show)
+
+data TokenName
+  = INT Integer
+  | VAR String
+  | PRINT
+  | SEP
+  | PLUS
+  | MINUS
+  | MULT
+  | DIV
+  | LPAR
+  | RPAR
+  | COM
+  | EQU
+  | ASK
+  | LBRAC
+  | RBRAC
+  | IF
+  | THEN
+  | ELSE
+  | MOD
+  | WHILE
+  | TYPE_INT
+  | TYPE_BOOL
+  | TRUE
+  | FALSE
 
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens
 
-getAPosn :: Token -> AlexPosn
-getAPosn (TK_INT p _) = p
-getAPosn (TK_PRINT p) = p
-getAPosn (TK_SEP p) = p
-getAPosn (TK_ADD p) = p
-getAPosn (TK_SUB p) = p
-getAPosn (TK_MULT p) = p
-getAPosn (TK_DIV p) = p
-getAPosn (TK_LPAR p) = p
-getAPosn (TK_RPAR p) = p
-getAPosn (TK_COM p) = p
-getAPosn (TK_EQU p) = p
-getAPosn (TK_ASK p) = p
-getAPosn (TK_LBRAC p) = p
-getAPosn (TK_RBRAC p) = p
-getAPosn (TK_IF p) = p
-getAPosn (TK_THEN p) = p
-getAPosn (TK_ELSE p) = p
-getAPosn (TK_MOD p) = p
-getAPosn _ = error "getAPosn : unimplemented yet"
+getTPosn :: Token -> AlexPosn
+getTPosn (TK p _) = p
 
 getALine :: AlexPosn -> Int
 getALine (AlexPn _ l _) = l
 
+getTLine :: Token -> Int
+getTLine = getALine . getTPosn
+
 getACol :: AlexPosn -> Int
 getACol (AlexPn _ _ c) = c
+
+getTCol :: Token -> Int
+getTCol = getACol . getTPosn
 }

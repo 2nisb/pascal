@@ -14,30 +14,34 @@ import PascaLex
 %monad {ParseResult}
 
 %token 
-  print {TK_PRINT _}
-  ';' {TK_SEP _}
-  integer {TK_INT _ $$}
-  var {TK_VAR $$}
-  ask {TK_ASK _}
-  '+' {TK_ADD _}
-  '-' {TK_SUB _}
-  '*' {TK_MULT _}
-  '/' {TK_DIV _}
-  '(' {TK_LPAR _}
-  ')' {TK_RPAR _}
-  '{' {TK_LBRAC _}
-  '}' {TK_RBRAC _}
-  '=' {TK_EQU _}
-  com {TK_COM _}
-  if {TK_IF _}
-  then {TK_THEN _}
-  else {TK_ELSE _}
-  '%' {TK_MOD _}
-
-
+  print {TK _ PRINT}
+  ';' {TK _ SEP}
+  integer {TK _ (INT $$)}
+  '+' {TK _ PLUS}
+  '-' {TK _ MINUS}
+  '*' {TK _ MULT}
+  '/' {TK _ DIV}
+  '(' {TK _ LPAR}
+  ')' {TK _ RPAR}
+  com {TK _ COM}
+  var {TK _ (VAR $$)}
+  '=' {TK _ EQU}
+  ask {TK _ ASK}
+  '{' {TK _ LBRAC}
+  '}' {TK _ RBRAC}
+  if {TK _ IF}
+  then {TK _ THEN}
+  else {TK _ ELSE}
+  '%' {TK _ MOD}
+  while {TK _ WHILE}
+  int {TK _ TYPE_INT}
+  bool {TK _ TYPE_BOOL}
+  true {TK _ TRUE}
+  false {TK _ FALSE}
 
 %left '+' '-'
 %left '*' '/'
+%left '%'
 %left '(' ')'
 %left '{' '}'
 %%
@@ -51,19 +55,25 @@ Inst : Print ';' { $1 }
   | ';' { "" }
   | Com {$1}
   | Declare ';' {$1}
+  | Affect ';' {$1}
   | Ask ';' {$1}
   | '{' Linst '}' {$2}
   | IfThenElse ';' {$1}
+  | While ';' {$1}
 
 Com : com {""}
 
 Print : print Expr { ";/ print...\n" ++ $2 ++ "\tOUT\n" }
 
-Declare : var '=' integer {
-  $1 ++ "\tDS\t" ++ "1\n" 
-  ++ "\tPUSH\t" ++ $1 ++ "\n" 
-  ++ "\tPUSH\t" ++ (show $3) ++ "\n" 
-  ++ "\tSTORE\t" ++ "\n"
+Declare : int var '=' Expr {
+  $2 ++ "\tDS\t" ++ "1\n" 
+  ++ "\tPUSH\t" ++ $2 ++ "\n" 
+  ++ $4 ++ "\tSTORE\t" ++ "\n"
+  }
+
+Affect : var '=' Expr {
+  "\tPUSH\t" ++ $1 ++ "\n" 
+  ++ $3 ++ "\tSTORE\t" ++ "\n"
   }
 
 Ask : ask var {
@@ -72,22 +82,15 @@ Ask : ask var {
   ++ "\tIN\n" ++ "\tSTORE\t" ++ "\n"
   }
 
-IfThenElse : if Expr then Inst else Inst {
-  $2 ++ "\n" 
-  ++ "\tBEZ\t" ++ "labelse\t" ++ "\n" 
-  ++ $4 ++ "\n" 
-  ++ "\tPUSH\t" ++ "labfin\t" ++ "\n"
-  ++ "\tGOTO\t" ++ "\n"
-  ++ "labelse" ++ "\tEQU *\t" ++ "\n"
-  ++ $6 ++ "\n"
-  ++ "labfin" ++ "\tEQU *\t" ++ "\n"
-  }
+IfThenElse : if Expr then Inst else Inst {% mkIf $2 $4 $6}
+
+While : while Expr Inst {% mkWhile $2 $3}
 
 Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
-  | Expr '+' Expr {% mkArith $2 $1 $3}
-  | Expr '-' Expr {% mkArith $2 $1 $3}
-  | Expr '*' Expr {% mkArith $2 $1 $3}
-  | Expr '/' Expr {% mkArith $2 $1 $3}
+  | Expr '+' Expr {% mkArith PLUS $1 $3}
+  | Expr '-' Expr {% mkArith MINUS $1 $3}
+  | Expr '*' Expr {% mkArith MULT $1 $3}
+  | Expr '/' Expr {% mkArith DIV $1 $3}
   | '(' Expr ')' {$2}
   | '-' Expr {
     "\tPUSH\t" ++ "0" ++ "\n" 
@@ -97,20 +100,21 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ "\tLOAD\t" ++ "\n"
   }
-  | Expr '%' Expr {% modulo $1 $3} 
+  -- $1-($1/$3)*$3
+  | Expr '%' Expr {% mkArith DIV $1 $3} 
+
 {
-  
 data Etat = Etat {counter :: Integer} deriving (Eq, Show)
 
 type ParseResult a = State Etat a
 
-instrOfTok :: Token -> String
-instrOfTok (TK_ADD _) = "ADD"
-instrOfTok (TK_SUB _) = "SUB"
-instrOfTok (TK_MULT _) = "MUL"
-instrOfTok (TK_DIV _) = "DIV"
+instrOfTok :: TokenName -> String
+instrOfTok (PLUS) = "ADD"
+instrOfTok (MINUS) = "SUB"
+instrOfTok (MULT) = "MUL"
+instrOfTok (DIV) = "DIV"
 instrOfTok _ = error "AST error"
-mkArith :: Token -> String -> String -> ParseResult String
+mkArith :: TokenName -> String -> String -> ParseResult String
 mkArith tok l r =  do
   s <- get
   let name = "foo" ++ show (counter s)
@@ -121,14 +125,41 @@ mkArith tok l r =  do
            l ++
            "\tPUSH\t" ++ name ++ "\n" ++ "\tLOAD\n" ++
            "\t" ++ (instrOfTok tok) ++ "\n")
-modulo :: String -> String -> ParseResult String
-modulo l r = do
-  s <- get
-  let name = "foo" ++ show (counter s)
-      s' = incrCounter s
-  put s' 
-  mkArith TK_DIV l r
 
+mkIf :: String -> String -> String -> ParseResult String
+mkIf cond inst_then inst_else = do
+  s <- get 
+  let labelse = "labelse" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (cond ++ "\n" 
+    ++ "\tBEZ\t" ++ labelse ++ "\n" 
+    ++ inst_then ++ "\n" 
+    ++ "\tPUSH\t" ++ labfin ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labelse ++ "\tEQU *\t" ++ "\n"
+    ++ inst_else ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
+
+mkWhile :: String -> String -> ParseResult String
+mkWhile cond inst_while = do
+  s <- get 
+  let labdebut = "labdebut" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (labdebut ++ "\tEQU *\t" ++ "\n"
+    ++ cond ++ "\n"
+    ++ "\tBEZ\t" ++ labfin ++ "\n"
+    ++ inst_while ++ "\n" 
+    ++ "\tPUSH\t" ++ labdebut ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
 
 incrCounter :: Etat -> Etat
 incrCounter s = Etat {counter = (counter s) + 1}
@@ -140,5 +171,5 @@ parseProgram = parse . scanTokens
 
 parseError :: [Token] -> ParseResult a
 parseError [] = error "Parse error at the end of input"
-parseError (h:_) = let p = getAPosn h in error $ "Parse error at line " ++ show (getALine p) ++ ", column " ++ show (getACol p) ++ ", on token " ++ show h
+parseError (h:_) = let p = getTPosn h in error $ "Parse error at line " ++ show (getALine p) ++ ", column " ++ show (getACol p) ++ ", on token " ++ show h
 }
