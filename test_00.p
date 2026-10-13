@@ -21,3 +21,9 @@ print(5);
 print(6);
 }
 ;
+if 0 then {
+    print(5);
+} 
+else {
+    print(4);
+};

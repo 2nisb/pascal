@@ -12,6 +12,9 @@ tokens :-
   <0> 0 {\p _ -> TK p (INT 0)}
   <0> print {\p _ -> TK p PRINT}
   <0> ask {\p _ -> TK p ASK}
+  <0> if {\p _ -> TK p IF}
+  <0> then {\p _ -> TK p THEN}
+  <0> else {\p _ -> TK p ELSE}
   <0> [a-z]+ {\p s -> TK p (VAR s)}
   <0> \{ {\p _ -> TK p LBRAC}
   <0> \} {\p _ -> TK p RBRAC}
@@ -43,6 +46,9 @@ data TokenName
   | ASK
   | LBRAC
   | RBRAC
+  | IF
+  | THEN
+  | ELSE
   deriving (Eq,Show)
 
 scanTokens = alexScanTokens

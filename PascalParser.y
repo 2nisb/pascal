@@ -27,6 +27,9 @@ import PascaLex
   ask {TK _ ASK}
   '{' {TK _ LBRAC}
   '}' {TK _ RBRAC}
+  if {TK _ IF}
+  then {TK _ THEN}
+  else {TK _ ELSE}
   
 %left '+' '-'
 %left '*' '/'
@@ -44,6 +47,7 @@ Inst : Print ';' {$1}
   | Declare ';' {$1}
   | Ask ';' {$1}
   | '{' Linst '}' {$2}
+  | IfThenElse ';' {$1}
 
 Com : com {""}
 
@@ -52,6 +56,17 @@ Print : print Expr {";/ print...\n" ++ $2 ++ "\tOUT\n"}
 Declare : var '=' integer {$1 ++ "\tDS\t" ++ "1\n" ++ "\tPUSH\t" ++ $1 ++ "\n" ++ "\tPUSH\t" ++ (show $3) ++ "\n" ++ "\tSTORE\t" ++ "\n"}
 
 Ask : ask var {$2 ++ "\tDS\t" ++ "1\n" ++ "\tPUSH\t" ++ $2 ++ "\n" ++ "\tIN\n" ++ "\tSTORE\t" ++ "\n"}
+
+IfThenElse : if Expr then Inst else Inst {
+  $2 ++ "\n" 
+  ++ "\tBEZ\t" ++ "labelse\t" ++ "\n" 
+  ++ $4 ++ "\n" 
+  ++ "\tPUSH\t" ++ "labfin\t" ++ "\n"
+  ++ "\tGOTO\t" ++ "\n"
+  ++ "labelse" ++ "\tEQU *\t" ++ "\n"
+  ++ $6 ++ "\n"
+  ++ "labfin" ++ "\tEQU *\t" ++ "\n"
+  }
 
 Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
 | Expr '+' Expr {$1 ++ $3 ++ "\tADD\t" ++ "\n"}
