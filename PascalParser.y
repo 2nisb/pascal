@@ -1,8 +1,9 @@
 {
-module PascalParser(parseProgram,ParseResult)
+module PascalParser(parseProgram,ParseResult,initEtat)
 
 where
 
+import Control.Monad.State.Lazy
 import PascaLex
 
 }
@@ -10,39 +11,43 @@ import PascaLex
 %name parse
 %tokentype { Token }
 %error { parseError }
+%monad {ParseResult}
 
-%token
-  print {TK _ PRINT}
-  ';' {TK _ SEP}
-  integer {TK _ (INT $$)}
-  '+' {TK _ PLUS}
-  '-' {TK _ MINUS}
-  '*' {TK _ MULT}
-  '/' {TK _ DIV}
-  '(' {TK _ LPAR}
-  ')' {TK _ RPAR}
-  com {TK _ COM}
-  var {TK _ (VAR $$)}
-  '=' {TK _ EQU}
-  ask {TK _ ASK}
-  '{' {TK _ LBRAC}
-  '}' {TK _ RBRAC}
-  if {TK _ IF}
-  then {TK _ THEN}
-  else {TK _ ELSE}
-  '%' {TK _ MOD}
-  
+%token 
+  print {TK_PRINT _}
+  ';' {TK_SEP _}
+  integer {TK_INT _ $$}
+  var {TK_VAR $$}
+  ask {TK_ASK _}
+  '+' {TK_ADD _}
+  '-' {TK_SUB _}
+  '*' {TK_MULT _}
+  '/' {TK_DIV _}
+  '(' {TK_LPAR _}
+  ')' {TK_RPAR _}
+  '{' {TK_LBRAC _}
+  '}' {TK_RBRAC _}
+  '=' {TK_EQU _}
+  com {TK_COM _}
+  if {TK_IF _}
+  then {TK_THEN _}
+  else {TK_ELSE _}
+  '%' {TK_MOD _}
+
+
+
 %left '+' '-'
 %left '*' '/'
 %left '(' ')'
 %left '{' '}'
 %%
-Program : Linst {$1 ++ "\tSTOP\n"}
+  
+Program : Linst { $1 ++ "\tSTOP\n" }
 
-Linst : Inst {$1}
-  | Linst Inst {$1 ++ $2}
+Linst : Inst { $1 }
+  | Linst Inst { $1 ++ $2 }
 
-Inst : Print ';' {$1}
+Inst : Print ';' { $1 }
   | ';' { "" }
   | Com {$1}
   | Declare ';' {$1}
@@ -52,10 +57,7 @@ Inst : Print ';' {$1}
 
 Com : com {""}
 
-Print : print Expr {
-  ";/ print...\n" 
-  ++ $2 ++ "\tOUT\n"
-  }
+Print : print Expr { ";/ print...\n" ++ $2 ++ "\tOUT\n" }
 
 Declare : var '=' integer {
   $1 ++ "\tDS\t" ++ "1\n" 
@@ -81,43 +83,62 @@ IfThenElse : if Expr then Inst else Inst {
   ++ "labfin" ++ "\tEQU *\t" ++ "\n"
   }
 
-Expr : integer {"\tPUSH\t" ++ (show $1) ++ "\n"}
-| Expr '+' Expr {$1 ++ $3 ++ "\tADD\t" ++ "\n"}
-| Expr '-' Expr {$1 ++ $3 ++ "\tSUB\t" ++ "\n"}
-| Expr '*' Expr {$1 ++ $3 ++ "\tMUL\t" ++ "\n"}
-| Expr '/' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"}
-| '(' Expr ')' {$2}
-| '-' Expr {
-  "\tPUSH\t" ++ "0" ++ "\n" 
-  ++ $2 ++ "\tSUB\t" ++ "\n"
+Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
+  | Expr '+' Expr {% mkArith $2 $1 $3}
+  | Expr '-' Expr {% mkArith $2 $1 $3}
+  | Expr '*' Expr {% mkArith $2 $1 $3}
+  | Expr '/' Expr {% mkArith $2 $1 $3}
+  | '(' Expr ')' {$2}
+  | '-' Expr {
+    "\tPUSH\t" ++ "0" ++ "\n" 
+    ++ $2 ++ "\tSUB\t" ++ "\n"
   }
-| var {
+  | var {
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ "\tLOAD\t" ++ "\n"
   }
-  -- $1 - $3 * ($1 / $3)
-| Expr '%' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n"
-  ++ "\tSWAP\t" ++ "\n"
-  ++ $1 ++ "\tSWAP\t" ++ "\n" 
-  ++ "\tSUB\t" ++ "\n"
-}
-
+  | Expr '%' Expr {% modulo $1 $3} 
 {
-
-{-
- Un type "stupide" -- ParseResult String est un synonyme de String.
-    On a envie de remplacer "ParseResult a" par "a" directement,
-    mais nous l'étendrons par la suite (questions 12 et suivantes)
--}
   
-type ParseResult a = a
+data Etat = Etat {counter :: Integer} deriving (Eq, Show)
+
+type ParseResult a = State Etat a
+
+instrOfTok :: Token -> String
+instrOfTok (TK_ADD _) = "ADD"
+instrOfTok (TK_SUB _) = "SUB"
+instrOfTok (TK_MULT _) = "MUL"
+instrOfTok (TK_DIV _) = "DIV"
+instrOfTok _ = error "AST error"
+mkArith :: Token -> String -> String -> ParseResult String
+mkArith tok l r =  do
+  s <- get
+  let name = "foo" ++ show (counter s)
+      s' = incrCounter s
+  put s'
+  return (name ++ "\tDS\t1\n" ++
+           "\tPUSH\t" ++ name ++ "\n" ++ r ++ "\tSTORE\n" ++
+           l ++
+           "\tPUSH\t" ++ name ++ "\n" ++ "\tLOAD\n" ++
+           "\t" ++ (instrOfTok tok) ++ "\n")
+modulo :: String -> String -> ParseResult String
+modulo l r = do
+  s <- get
+  let name = "foo" ++ show (counter s)
+      s' = incrCounter s
+  put s' 
+  mkArith TK_DIV l r
+
+
+incrCounter :: Etat -> Etat
+incrCounter s = Etat {counter = (counter s) + 1}
+initEtat :: Etat
+initEtat = Etat 42
 
 parseProgram :: String -> ParseResult String
 parseProgram = parse . scanTokens
 
 parseError :: [Token] -> ParseResult a
 parseError [] = error "Parse error at the end of input"
-parseError (h:_) = error $ "Parse error at line " ++ show (getTLine h) ++ ", column " ++ show (getTCol h) ++ ", on token " ++ show h
+parseError (h:_) = let p = getAPosn h in error $ "Parse error at line " ++ show (getALine p) ++ ", column " ++ show (getACol p) ++ ", on token " ++ show h
 }
-
-

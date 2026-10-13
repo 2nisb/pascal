@@ -2,7 +2,7 @@ print 3;
 ;
 print(-42/15);
 ;
-print 8+5*2-4/2; #16#
+print 8+5*2-4/2; #16
 ;
 #Ceci est le c
 #ommentaire n°1
@@ -27,4 +27,3 @@ if 0 then {
 else {
     print(4);
 };
-print(10%2);
