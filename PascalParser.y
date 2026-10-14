@@ -38,6 +38,10 @@ import PascaLex
   bool {TK _ TYPE_BOOL}
   true {TK _ TRUE}
   false {TK _ FALSE}
+  '[' {TK _ LBRAK}
+  ']' {TK _ RBRAK}
+  ',' {TK _ COMMA}
+  list {TK _ TYPE_LIST}
 
 %left '+' '-'
 %left '*' '/'
@@ -75,10 +79,16 @@ Declare : int var '=' Expr {
   ++ "\tPUSH\t" ++ $2 ++ "\n" 
   ++ $4 ++ "\tSTORE\t" ++ "\n"
   }
+  | list '(' integer ')' var {% mkList $3 $5}
+
 
 Affect : var '=' Expr {
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ $3 ++ "\tSTORE\t" ++ "\n"
+  }
+  | var '[' integer ']' '=' Expr {
+  "\tPUSH\t" ++ $1 ++ show($3) ++ "\n" 
+  ++ $6 ++ "\tSTORE\t" ++ "\n"
   }
 
 Ask : ask var {
@@ -115,6 +125,8 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
     $1 ++ "\tSWAP\t" ++ "\n" ++
     "\tSUB\t" ++ "\n"
     } 
+  | var '[' integer ']' {"\tPUSH\t" ++ $1 ++ show($3) ++ "\n"
+  ++ "\tLOAD\t" ++ "\n"}
 
 {
 data Etat = Etat {counter :: Integer} deriving (Eq, Show)
@@ -173,6 +185,17 @@ mkWhile cond inst_while = do
     ++ "\tGOTO\t" ++ "\n"
     ++ labfin ++ "\tEQU *\t" ++ "\n"
     )
+mkList :: Integer -> String -> ParseResult String
+mkList list_length name = do
+  s <- get 
+  let labdebut = "labdebut" ++ show (counter s)
+      s1 = incrCounter s
+  put s1
+  return(mkListString list_length name)
+
+mkListString :: Integer -> String -> String
+mkListString 0 name = ""
+mkListString list_length name = name ++ show(list_length) ++ "\tDS\t" ++ "1\n" ++ mkListString (list_length-1) name
 
 incrCounter :: Etat -> Etat
 incrCounter s = Etat {counter = (counter s) + 1}

@@ -20,11 +20,15 @@ tokens :-
   <0> bool {\p _ -> TK p TYPE_BOOL}
   <0> True {\p _ -> TK p TRUE}
   <0> False {\p _ -> TK p FALSE}
+  <0> list {\p _ -> TK p TYPE_LIST}
   <0> [a-z]+ {\p s -> TK p (VAR s)}
   <0> \{ {\p _ -> TK p LBRAC}
   <0> \} {\p _ -> TK p RBRAC}
   <0> \( {\p _ -> TK p LPAR}
   <0> \) {\p _ -> TK p RPAR}
+  <0> \[ {\p _ -> TK p LBRAK}
+  <0> \] {\p _ -> TK p RBRAK}
+  <0> \, {\p _ -> TK p COMMA}
   <0> \+ {\p _ -> TK p PLUS}
   <0> \- {\p _ -> TK p MINUS}
   <0> \* {\p _ -> TK p MULT}
@@ -60,6 +64,10 @@ data TokenName
   | TYPE_BOOL
   | TRUE
   | FALSE
+  | RBRAK
+  | LBRAK
+  | COMMA
+  | TYPE_LIST
 
   deriving (Eq,Show)
 

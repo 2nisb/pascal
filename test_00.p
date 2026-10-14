@@ -1,0 +1,10 @@
+list(2) abc;
+abc[1] = 1;
+abc[2] = 2;
+print(abc[1]);
+print(abc[2]);
+abc[1] = 5;
+print(abc[1]);
+abc[2] = abc[2] + 1;
+print(abc[2]);
+int indice = 2;
