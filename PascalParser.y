@@ -70,6 +70,11 @@ Declare : int var '=' Expr {
   ++ "\tPUSH\t" ++ $2 ++ "\n" 
   ++ $4 ++ "\tSTORE\t" ++ "\n"
   }
+  | bool var '=' Expr {
+  $2 ++ "\tDS\t" ++ "1\n" 
+  ++ "\tPUSH\t" ++ $2 ++ "\n" 
+  ++ $4 ++ "\tSTORE\t" ++ "\n"
+  }
 
 Affect : var '=' Expr {
   "\tPUSH\t" ++ $1 ++ "\n" 
@@ -86,7 +91,11 @@ IfThenElse : if Expr then Inst else Inst {% mkIf $2 $4 $6}
 
 While : while Expr Inst {% mkWhile $2 $3}
 
+Bool : true {"\tPUSH\t" ++ "1" ++ "\n" }
+| false {"\tPUSH\t" ++ "0" ++ "\n" }
+
 Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
+  | Bool {$1}
   | Expr '+' Expr {% mkArith PLUS $1 $3}
   | Expr '-' Expr {% mkArith MINUS $1 $3}
   | Expr '*' Expr {% mkArith MULT $1 $3}
@@ -97,11 +106,15 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
     ++ $2 ++ "\tSUB\t" ++ "\n"
   }
   | var {
-  "\tPUSH\t" ++ $1 ++ "\n" 
-  ++ "\tLOAD\t" ++ "\n"
-  }
+    "\tPUSH\t" ++ $1 ++ "\n" 
+    ++ "\tLOAD\t" ++ "\n"
+    }
   -- $1-($1/$3)*$3
-  | Expr '%' Expr {% mkArith DIV $1 $3} 
+  | Expr '%' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n" ++
+    $3 ++ "\tMUL\t" ++ "\n" ++
+    $1 ++ "\tSWAP\t" ++ "\n" ++
+    "\tSUB\t" ++ "\n"
+    } 
 
 {
 data Etat = Etat {counter :: Integer} deriving (Eq, Show)
