@@ -70,32 +70,32 @@ Com : com {""}
 Print : print Expr { ";/ print...\n" ++ $2 ++ "\tOUT\n" }
 
 Declare : int var '=' Expr {
-  $2 ++ "\tDS\t" ++ "1\n" 
+  $2 ++ "\tDS\t" ++ "\t1\n" 
   ++ "\tPUSH\t" ++ $2 ++ "\n" 
   ++ $4 ++ "\tSTORE\t" ++ "\n"
   }
   | bool var '=' Expr {
-  $2 ++ "\tDS\t" ++ "1\n" 
+  $2 ++ "\tDS\t" ++ "\t1\n" 
   ++ "\tPUSH\t" ++ $2 ++ "\n" 
   ++ $4 ++ "\tSTORE\t" ++ "\n"
   }
   | list '(' integer ')' var {
-  $5 ++ "\tDS\t" ++ show($3) ++ "\n"
+  $5 ++ "\tDS\t\t" ++ show($3) ++ "\n"
   }
 
 
-Affect : var '=' Expr {
+Affect : 
+  var '[' Expr ']' '=' Expr {
+  "\tPUSH\t" ++ $1 ++ "\n" 
+  ++ $3 ++ "\tADD\t" ++ "\n"
+  ++ $6 ++ "\tSTORE\t" ++ "\n"}
+  | var '=' Expr {
   "\tPUSH\t" ++ $1 ++ "\n" 
   ++ $3 ++ "\tSTORE\t" ++ "\n"
   }
-  | var '[' Expr ']' '=' Expr {
-  "\tPUSH\t" ++ $1 ++ "\n" 
-  ++ $3 ++ "\tADD\t" ++ "\n"
-  ++ $6 ++ "\tSTORE\t" ++ "\n"
-  }
 
 Ask : ask var {
-  $2 ++ "\tDS\t" ++ "1\n" 
+  $2 ++ "\tDS\t" ++ "\t1\n" 
   ++ "\tPUSH\t" ++ $2 ++ "\n" 
   ++ "\tIN\n" ++ "\tSTORE\t" ++ "\n"
   }
@@ -122,7 +122,6 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
     "\tPUSH\t" ++ $1 ++ "\n" 
     ++ "\tLOAD\t" ++ "\n"
     }
-  -- $1-($1/$3)*$3
   | Expr '%' Expr {$1 ++ $3 ++ "\tDIV\t" ++ "\n" ++
     $3 ++ "\tMUL\t" ++ "\n" ++
     $1 ++ "\tSWAP\t" ++ "\n" ++
@@ -183,9 +182,9 @@ mkWhile cond inst_while = do
       s2 = incrCounter s1
   put s2
   return (labdebut ++ "\tEQU *\t" ++ "\n"
-    ++ cond ++ "\n"
-    ++ "\tBEZ\t" ++ labfin ++ "\n"
-    ++ inst_while ++ "\n" 
+    ++ cond
+    ++ "\tBEZ\t\t" ++ labfin ++ "\n"
+    ++ inst_while  
     ++ "\tPUSH\t" ++ labdebut ++ "\n"
     ++ "\tGOTO\t" ++ "\n"
     ++ labfin ++ "\tEQU *\t" ++ "\n"
