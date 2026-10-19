@@ -42,6 +42,10 @@ import PascaLex
   ']' {TK _ RBRAK}
   ',' {TK _ COMMA}
   list {TK _ TYPE_LIST}
+  '==' {TK _ TEST_EQU}
+  '!=' {TK _ TEST_NON_EQU}
+  '<' {TK _ TEST_LOWER}
+  '>' {TK _ TEST_GREATER}
 
 %left '+' '-'
 %left '*' '/'
@@ -131,6 +135,9 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
     "\tPUSH\t" ++ $1 ++ "\n"
     ++ $3 ++ "\tADD\t" ++ "\n"
     ++ "\tLOAD\t" ++ "\n"}
+  | Test {$1}
+
+Test : Expr '==' Expr {% mkTestEqu $1 $3}
 
 {
 data Etat = Etat {counter :: Integer} deriving (Eq, Show)
@@ -190,6 +197,24 @@ mkWhile cond inst_while = do
     ++ labfin ++ "\tEQU *\t" ++ "\n"
     )
     
+mkTestEqu :: String -> String -> ParseResult String
+mkTestEqu l r = do
+  s <- get 
+  let labvrai = "labvrai" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (l ++ r ++ "\tSUB\t" ++ "\n" 
+    ++ "\tBEZ\t" ++ labvrai ++ "\n" 
+    ++ "\tPUSH\t" ++ "0" ++ "\n"
+    ++ "\tPUSH\t" ++ labfin ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labvrai ++ "\tEQU *\t" ++ "\n"
+    ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
+
 incrCounter :: Etat -> Etat
 incrCounter s = Etat {counter = (counter s) + 1}
 initEtat :: Etat

@@ -34,7 +34,10 @@ tokens :-
   <0> \* {\p _ -> TK p MULT}
   <0> \/ {\p _ -> TK p DIV}
   <0> \= {\p _ -> TK p EQU}
-  <0> \% {\p _ -> TK p MOD}
+  <0> \=\= {\p _ -> TK p TEST_EQU}
+  <0> \< {\p _ -> TK p TEST_LOWER}
+  <0> \> {\p _ -> TK p TEST_GREATER}
+  <0> \!\= {\p _ -> TK p TEST_NON_EQU}
 
 {
 data Token = TK AlexPosn TokenName deriving (Eq,Show)
@@ -68,6 +71,10 @@ data TokenName
   | LBRAK
   | COMMA
   | TYPE_LIST
+  | TEST_EQU
+  | TEST_GREATER
+  | TEST_LOWER
+  | TEST_NON_EQU
 
   deriving (Eq,Show)
 
