@@ -138,6 +138,9 @@ Expr : integer { "\tPUSH\t" ++ (show $1) ++ "\n" }
   | Test {$1}
 
 Test : Expr '==' Expr {% mkTestEqu $1 $3}
+Test : Expr '!=' Expr {% mkTestNonEqu $1 $3}
+Test : Expr '<' Expr {% mkTestLower $1 $3}
+Test : Expr '>' Expr {% mkTestGreater $1 $3}
 
 {
 data Etat = Etat {counter :: Integer} deriving (Eq, Show)
@@ -212,6 +215,60 @@ mkTestEqu l r = do
     ++ "\tGOTO\t" ++ "\n"
     ++ labvrai ++ "\tEQU *\t" ++ "\n"
     ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
+
+mkTestNonEqu :: String -> String -> ParseResult String
+mkTestNonEqu l r = do
+  s <- get 
+  let labvrai = "labvrai" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (l ++ r ++ "\tSUB\t" ++ "\n" 
+    ++ "\tBEZ\t" ++ labvrai ++ "\n" 
+    ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ "\tPUSH\t" ++ labfin ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labvrai ++ "\tEQU *\t" ++ "\n"
+    ++ "\tPUSH\t" ++ "0" ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
+
+mkTestGreater :: String -> String -> ParseResult String
+mkTestGreater l r = do
+  s <- get 
+  let labvrai = "labvrai" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (l ++ r ++ "\tSUB\t" ++ "\n" 
+    ++ "\tBGZ\t" ++ labvrai ++ "\n" 
+    ++ "\tPUSH\t" ++ "0" ++ "\n"
+    ++ "\tPUSH\t" ++ labfin ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labvrai ++ "\tEQU *\t" ++ "\n"
+    ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ labfin ++ "\tEQU *\t" ++ "\n"
+    )
+
+mkTestLower :: String -> String -> ParseResult String
+mkTestLower l r = do
+  s <- get 
+  let labvrai = "labvrai" ++ show (counter s)
+      s1 = incrCounter s
+      labfin = "labfin" ++ show (counter s1)
+      s2 = incrCounter s1
+  put s2
+  return (l ++ r ++ "\tSUB\t" ++ "\n" 
+    ++ "\tBGZ\t" ++ labvrai ++ "\n" 
+    ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ "\tPUSH\t" ++ labfin ++ "\n"
+    ++ "\tGOTO\t" ++ "\n"
+    ++ labvrai ++ "\tEQU *\t" ++ "\n"
+    ++ "\tPUSH\t" ++ "0" ++ "\n"
     ++ labfin ++ "\tEQU *\t" ++ "\n"
     )
 
