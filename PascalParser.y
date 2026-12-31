@@ -262,13 +262,13 @@ mkTestLower l r = do
       labfin = "labfin" ++ show (counter s1)
       s2 = incrCounter s1
   put s2
-  return (l ++ r ++ "\tSUB\t" ++ "\n" 
+  return (r ++ l ++ "\tSUB\t" ++ "\n" 
     ++ "\tBGZ\t" ++ labvrai ++ "\n" 
-    ++ "\tPUSH\t" ++ "1" ++ "\n"
+    ++ "\tPUSH\t" ++ "0" ++ "\n"
     ++ "\tPUSH\t" ++ labfin ++ "\n"
     ++ "\tGOTO\t" ++ "\n"
     ++ labvrai ++ "\tEQU *\t" ++ "\n"
-    ++ "\tPUSH\t" ++ "0" ++ "\n"
+    ++ "\tPUSH\t" ++ "1" ++ "\n"
     ++ labfin ++ "\tEQU *\t" ++ "\n"
     )
 
